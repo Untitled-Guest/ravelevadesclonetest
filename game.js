@@ -137,6 +137,7 @@ class Game {
     obj.entities = area.entities;
     obj.static_entities = area.static_entities;
     obj.effects = area.effects;
+    obj.vfx = area.vfx;
     obj.background_color = area.background_color;
     obj.lighting = area.lighting;
     obj.texture = area.texture||0;
@@ -236,6 +237,25 @@ class World {
     }
     return preset;
   }
+  processVFXES(vfxes){
+    // console.log(vfxes);
+    const vfxlist = [];
+    for (const k in vfxes) {
+      const values = vfxes[k];
+      const object = {
+        type: values.type,
+        height: values.height || 0,
+        width: values.width || 0,
+        color: values.color || "#ff00ff",
+        x: values.x,
+        y: values.y,
+        texture: values.texture
+      };
+      vfxlist.push(object);
+      // console.log(object);
+    }
+    return vfxlist;
+  }
   fromJson(json) {
     this.name = json.name
     const areas = json.areas;
@@ -323,6 +343,9 @@ class World {
         texture: this.texture
       });
 
+      if (curArea.vfxes) {
+        area.vfxlist = area.vfxlist.concat(this.processVFXES(curArea.vfxes));
+      }
 
 
       if (propertiesC) {
@@ -446,6 +469,8 @@ class Area {
     this.entities = {};
     this.static_entities = {};
     this.effects = {};
+    this.vfx = {};
+    this.vfxlist = [];
     this.preset = [];
     this.background_color = "rgba(255,255,255,0)";
     this.name = "undefined";
@@ -503,7 +528,7 @@ class Area {
         this.entities[entityType].forEach (entitying1 => {
           entitying1.vel.x *= Math.exp(-dampering * time / (1000 / 30));
           entitying1.vel.y *= Math.exp(-dampering * time / (1000 / 30));
-          console.log(entitying1);
+          // console.log(entitying1);
         });
       }
       this.entities[entityType] = this.entities[entityType].filter(entity => {
@@ -689,9 +714,11 @@ class Area {
     this.entities = {};
     this.static_entities = {};
     this.effects = {};
+    this.vfx = {};
     const boundary = this.getActiveBoundary();
     this.spawnPellets(boundary);
     this.spawnEnemies();
+    this.spawnVFX();
   }
   
   spawnPattern(preset, boundary, matchingPattern) {
@@ -1204,6 +1231,36 @@ class Area {
   addEffect(name, entity) {
     if(this.effects[name] === undefined) this.effects[name] = [];
     this.effects[name].push(entity);
+  }
+  
+  spawnVFX() {
+    console.log(this.vfxlist);
+    for (const vfx of this.vfxlist || []) {
+      console.log(vfx);
+      // console.log("ADSADSADS");
+      const myvfx = this.createVFX(vfx.type, vfx.x, vfx.y, vfx.height, vfx.width, vfx.color);
+      this.addVFX(VFXTypes[myvfx.type], myvfx);
+      console.log(VFXTypes[myvfx.type]);
+    }
+  }
+  
+  createVFX(VFXType, posX, posY, height, width, color, texture, auraRadius, j, count) {
+    switch (VFXType) {
+      case "unknown":
+        return new UnknownVFX(new Vector(posX, posY), height, width, color);//pos, type, height, width, color, texture
+      case "clocklike":
+        return new Clocklike(new Vector(posX, posY), height, width, color);//pos, type, height, width, color, texture
+      default:
+        return new UnknownVFX(new Vector(posX, posY), height, width, color);//pos, type, height, width, color, texture
+        // return new VFX(new Vector(posX, posY), VFXType, height, width, color, texture);
+    }
+  }
+
+  addVFX(name, entity) {
+    if(this.vfx[name] === undefined) this.vfx[name] = [];
+    this.vfx[name].push(entity);
+    console.log(name);
+    console.log(entity);
   }
 }
 class Zone {

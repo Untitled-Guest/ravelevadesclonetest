@@ -26,6 +26,7 @@ function renderArea(area, players, focus, areaUpdated) {
   renderStaticEntities(area, players, focus);
   renderPlayers(area, players, focus);
   renderEntities(area, players, focus);
+  renderVFX(area, players, focus);
 
   if (area.lighting !== 1) {
     const renderLight = (x, y, radius) => {
@@ -143,6 +144,67 @@ function renderArea(area, players, focus, areaUpdated) {
       context.closePath();
     }
   });
+}
+
+function renderVFX(area, players, focus) {
+  const light = document.createElement('canvas');
+  light.width = width;
+  light.height = height;
+  const lightCtx = light.getContext("2d");
+  for (const vfxgrpidx in area.vfx) {
+    const vfxgrp = area.vfx[vfxgrpidx];
+    for (const vfxidx in vfxgrp) {
+      const vfx = vfxgrp[vfxidx];
+      // console.log("godhelp");
+      // console.log(vfx);
+      // console.log(vfx.pos, 0, vfx.height);
+      const grad = lightCtx.createRadialGradient(vfx.pos.x, vfx.pos.y, 0, vfx.pos.x, vfx.pos.y, vfx.height);
+      grad.addColorStop(0, "rgba(0, 0, 0, 1)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      lightCtx.beginPath();
+      lightCtx.fillStyle = grad;
+      lightCtx.arc(vfx.x, vfx.y, vfx.height, 0, 2 * Math.PI);
+      lightCtx.fill();
+      lightCtx.fillStyle = `rgba(0, 0, 0, 0.5)`;
+      lightCtx.fillRect(0, 0, width, height);
+
+      context.globalCompositeOperation = "destination-in";
+      context.drawImage(light, 0, 0);
+      context.globalCompositeOperation = "source-over";
+    }
+  }
+}
+
+function renderTexturedVFX(ctx, vfx, x, y, width, height) {
+  let texture;
+  switch (vfx.texture) {
+    case "ninja_star_sniper_projectile":
+      texture = images.ninja_star_sniper_projectile;
+      break;
+    case "lotusOn":
+      texture = images.lotusOn;
+      break;
+    case "lotusOff":
+      texture = images.lotusOff;
+      break;
+    case "pumpkinOn":
+      texture = images.pumpkinOn;
+      break;
+    case "pumpkinOff":
+      texture = images.pumpkinOff;
+      break;
+    case "sweet_tooth_item":
+      texture = images.sweet_tooth_item;
+      break;
+    case "vengeance_projectile":
+      texture = images.vengeance_projectile;
+      break;
+  }
+  if (texture) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(texture, x - width/2, y - height/2, width, height);
+    ctx.imageSmoothingEnabled = false;
+  }
 }
 
 function renderStaticEntities(area, players, focus) {

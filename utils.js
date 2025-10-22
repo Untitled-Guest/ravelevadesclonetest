@@ -112,6 +112,11 @@ var entityTypes = [
   "graphed"
 ];
 
+var VFXTypes = [
+  "unknown",
+  "clocklike",
+];
+
 function pointInRectangle(pos, rectpos, rectsize) {
   return (pos.x >= rectpos.x && pos.x <= rectpos.x + rectsize.x && pos.y >= rectpos.y && pos.y <= rectpos.y + rectsize.y);
 }
@@ -371,6 +376,7 @@ function collisionEnemy(enemy,boundary,vel,pos,radius,returnCollision){
       }
     }
   } else {
+    console.log("DASADSDASSADASDADS");
     isSpawned(boundary,enemy);
       const circle = {x:enemy.pos.x,y:enemy.pos.y,r:radius,angle:enemy.angle,vel:vel}
     if(enemy.isEnemy||enemy.weak){

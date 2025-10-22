@@ -1161,6 +1161,7 @@ class Burst extends Player {
         this.id
       );
       area.addEntity("dynamites", dynamite);
+      console.log(area.entities);
     }
   }
 
@@ -1188,7 +1189,10 @@ class Burst extends Player {
 
   detonateDynamites(area) {
     const newDynamites = [];
-    if (!area.entities["dynamites"]) return;
+    if (!area.entities["dynamites"]) {
+      console.log("ASADSADSDSADS");
+      return;
+    }
     area.entities["dynamites"].forEach(dynamite => {
       if (dynamite.owner === this.id) {
         this.applyExplosionEffect(area, dynamite);
@@ -1314,6 +1318,7 @@ class Pole extends Player {
       new Vector(velocity.x * 60, velocity.y * 60)
     );
     area.addEntity("monoPole", pole);
+      // console.log(area.entities);
   }
 
   calculateVelocity() {
@@ -6678,4 +6683,39 @@ class MinimizeProjectile extends Enemy {
     }
   }
   interact() { }
+}
+
+// VFX-es
+
+class VFX {
+  constructor(pos, type, height, width, color, texture = undefined) {
+    this.type = type;
+    this.texture = texture? texture : "unknown";
+    this.pos = pos;
+    this.height = this.fixedHeight = height;
+    this.width = this.fixedWidth = width;
+    this.color = color;
+    this.sizeMultiplier = this.heightMultiplier = this.widthMultiplier = 1;
+    this.angle = 0;
+  }
+
+  update(time) { }
+}
+
+class UnknownVFX extends VFX {
+  constructor(pos, height, width, color) {
+    if (width == 0) width = height;
+    super(pos, VFXTypes.indexOf("unknown"), height, width, color);
+    this.no_collide = true;
+    this.wall_push = false;
+  }
+}
+
+class Clocklike extends VFX {
+  constructor(pos, height, width, color) {
+    if (width == 0) width = height;
+    super(pos, VFXTypes.indexOf("clocklike"), height, width, color);
+    this.no_collide = true;
+    this.wall_push = false;
+  }
 }
